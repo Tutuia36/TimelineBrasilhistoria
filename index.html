@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Linha do Tempo - Brasil Colônia</title>
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  margin: 0;
+  scroll-behavior: smooth;
+  background: url(imagens/plano\ de\ fundo.jpg) no-repeat center center fixed;
+  background-size: cover;
+}
+
+header {
+  background: #5c4033;
+  color: #fffaf0;
+  padding: 20px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+header h1 { margin: 0; }
+
+nav { margin-top: 10px; }
+
+nav button {
+  margin: 5px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #0055aa;
+  color: white;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+nav button:hover {
+  background: #0077dd;
+  transform: scale(1.05);
+}
+
+.search { margin-top: 15px; }
+
+.search input {
+  padding: 8px;
+  width: 250px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.timeline {
+  position: relative;
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 40px 20px 0 20px; /* Adiciona espaço no topo */
+}
+
+/* Linha central */
+.timeline .central-line {
+  position: absolute;
+  width: 6px;
+  background-color: #5c4033;
+  top: 30px;
+  bottom: -20px; /* Linha termina mais embaixo */
+  left: 50%;
+  margin-left: -3px;
+  z-index: 1;
+}
+
+/* Círculo decorativo no topo da linha */
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 26px;
+  background: #b08968;
+  border: 4px solid #fffaf0;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  z-index: 2;
+}
+
+/* Círculo decorativo no final da linha */
+.timeline::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -20px; /* Ajuste para ficar acima do último evento */
+  transform: translateX(-50%);
+  width: 26px;
+  height: 26px;
+  background: #b08968;
+  border: 4px solid #fffaf0;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  z-index: 2;
+}
+
+/* Evento */
+.event {
+  padding: 20px;
+  position: relative;
+  width: 45%;
+  background: rgba(255, 250, 240, 0.9);
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  margin: 20px 0;
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 0.5s ease, max-height 0.5s ease, transform 0.3s, box-shadow 0.3s, border 0.3s;
+  max-height: 120px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.event.left { left: 0; }
+.event.right { left: 51%; }
+
+.event::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #b08968;
+  border: 3px solid white;
+  z-index: 1;
+}
+
+.event.left::before { right: -10px; }
+.event.right::before { left: -10px; }
+
+.event h2 { color: #5c4033; margin-top: 0; }
+
+/* Hover - leve animação */
+.event:hover {
+  max-height: 180px;
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+  border: 2px solid #b08968;
+  background: rgba(255,250,240,0.95);
+}
+
+/* Clique - expandir totalmente */
+.event.expanded {
+  max-height: 500px;
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+}
+
+/* Texto extra */
+.event .extra {
+  display: none;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #333;
+}
+
+.event.expanded .extra {
+  display: block;
+  animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Botão topo */
+#topBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 50%;
+  background: #5c4033;
+  color: white;
+  cursor: pointer;
+  display: none;
+  font-size: 18px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+#topBtn:hover { background: #7b2d26; }
+
+mark {
+  background: yellow;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.event.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Linha do Tempo: Administração Portuguesa no Brasil Colônia</h1>
+  <nav>
+    <button onclick="scrollToEvent('1500')">Século XVI</button>
+    <button onclick="scrollToEvent('1600')">Século XVII</button>
+    <button onclick="scrollToEvent('1700')">Século XVIII</button>
+    <button onclick="scrollToEvent('1800')">Século XIX</button>
+  </nav>
+  <div class="search">
+    <input type="text" id="searchBox" placeholder="Buscar por ano ou palavra...">
+  </div>
+</header>
+
+<div class="timeline">
+  <div class="central-line"></div>
+
+  <!-- SÉCULO XVI -->
+  <div class="event left" id="1500">
+    <h2>1500</h2>
+    <p>Descobrimento do Brasil (Pedro Álvares Cabral).</p>
+  </div>
+
+  <div class="event right" id="1500-1530">
+    <h2>1500–1530</h2>
+    <p>Período Pré-Colonial.</p>
+  </div>
+
+  <div class="event left" id="1530">
+    <h2>1530</h2>
+    <p>Primeira expedição colonizadora (Martim Afonso de Sousa).</p>
+  </div>
+
+  <div class="event right" id="1534">
+    <h2>1534</h2>
+    <p>Capitanias Hereditárias.</p>
+  </div>
+
+  <div class="event left" id="1548">
+    <h2>1548</h2>
+    <p>Criação do Governo-Geral.</p>
+  </div>
+
+  <div class="event right" id="1549">
+    <h2>1549</h2>
+    <p>Fundação de Salvador.</p>
+  </div>
+
+  <!-- SÉCULO XVII -->
+  <div class="event left" id="1572-1578">
+    <h2>1572–1578</h2>
+    <p>Divisão do Governo-Geral.</p>
+  </div>
+
+  <div class="event right" id="1609">
+    <h2>1609</h2>
+    <p>Criação das Câmaras Municipais.</p>
+  </div>
+
+  <div class="event left" id="1621">
+    <h2>1621</h2>
+    <p>Divisão do Brasil em dois Estados.</p>
+  </div>
+
+  <div class="event right" id="1640-1661">
+    <h2>1640–1661</h2>
+    <p>União Ibérica e invasões.</p>
+  </div>
+
+  <div class="event left" id="1654">
+    <h2>1654</h2>
+    <p>Expulsão dos holandeses.</p>
+  </div>
+
+  <!-- SÉCULO XVIII -->
+  <div class="event right" id="1709">
+    <h2>1709</h2>
+    <p>Criação da Capitania de São Paulo e Minas de Ouro.</p>
+  </div>
+
+  <div class="event left" id="1720">
+    <h2>1720</h2>
+    <p>Capitania de Minas Gerais.</p>
+  </div>
+
+  <div class="event right" id="1750-1777">
+    <h2>1750–1777</h2>
+    <p>Reformas Pombalinas.</p>
+  </div>
+
+  <div class="event left" id="1763">
+    <h2>1763</h2>
+    <p>Transferência da capital para o Rio de Janeiro.</p>
+  </div>
+
+  <!-- SÉCULO XIX -->
+  <div class="event right" id="1808">
+    <h2>1808</h2>
+    <p>Chegada da família real portuguesa ao Brasil.</p>
+  </div>
+
+  <div class="event left" id="1815">
+    <h2>1815</h2>
+    <p>Elevação do Brasil a Reino Unido a Portugal e Algarves.</p>
+  </div>
+
+  <div class="event right" id="1821">
+    <h2>1821</h2>
+    <p>Retorno de D. João VI a Portugal.</p>
+  </div>
+
+  <div class="event left" id="1822">
+    <h2>1822</h2>
+    <p>Independência do Brasil (7 de setembro).</p>
+  </div>
+
+  <!-- Espaço extra para garantir scroll correto no final -->
+  <div style="height: 120px;"></div>
+</div>
+
+<button id="topBtn" onclick="scrollToTop()">↑</button>
+
+<script>
+// Mostrar eventos ao rolar
+const events = document.querySelectorAll('.event');
+function showVisibleEvents() {
+  const trigger = window.innerHeight * 0.85;
+  events.forEach(ev => {
+    const top = ev.getBoundingClientRect().top;
+    if (top < trigger) ev.classList.add('visible');
+  });
+
+  const topBtn = document.getElementById("topBtn");
+  topBtn.style.display = window.scrollY > 200 ? "block" : "none";
+}
+
+window.addEventListener('scroll', showVisibleEvents);
+window.addEventListener('DOMContentLoaded', () => {
+  showVisibleEvents();
+
+  // Verifica se tem evento salvo para scroll
+  const lastEventId = localStorage.getItem("lastEventId");
+  if (lastEventId) {
+    const el = document.getElementById(lastEventId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => {
+        // Calcula o espaço disponível até o final da página
+        const headerOffset = 80; // ajuste conforme altura do header
+        const maxScroll = document.body.scrollHeight - window.innerHeight - window.scrollY;
+        const scrollUp = Math.min(headerOffset, maxScroll);
+        window.scrollBy({ top: -scrollUp, left: 0, behavior: "smooth" });
+      }, 400);
+    }
+    localStorage.removeItem("lastEventId");
+  }
+});
+
+// Navegação rápida
+function scrollToEvent(id) {
+  document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+}
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Busca com destaque
+const searchBox = document.getElementById("searchBox");
+searchBox.addEventListener("input", () => {
+  const query = searchBox.value.toLowerCase();
+  events.forEach(ev => {
+    // Remove marcações anteriores
+    ev.querySelectorAll('mark').forEach(mark => {
+      const parent = mark.parentNode;
+      parent.replaceChild(document.createTextNode(mark.textContent), mark);
+      parent.normalize();
+    });
+
+    let found = false;
+    // Destaca apenas em h2, p e .extra
+    ev.querySelectorAll('h2, p, .extra').forEach(el => {
+      const text = el.textContent;
+      if (query && text.toLowerCase().includes(query)) {
+        found = true;
+        const regex = new RegExp(`(${query})`, "gi");
+        el.innerHTML = text.replace(regex, "<mark>$1</mark>");
+      } else {
+        el.innerHTML = text; // Remove marcação se não houver busca
+      }
+    });
+  });
+});
+
+// Clique para abrir detalhes em outra página
+events.forEach(ev => {
+  ev.addEventListener("click", () => {
+    const year = ev.querySelector("h2").textContent.trim();
+    // Salva o id do evento clicado
+    localStorage.setItem("lastEventId", ev.id);
+
+    if (year === "1500") {
+      window.location.href = "z1descobrimento.html";
+    } else if (year === "1500–1530") {
+      window.location.href = "z2precolonial.html";
+    } else if (year === "1530") {
+      window.location.href = "z3primeira.html";
+    } else if (year === "1534") {
+      window.location.href = "z4capita.html";
+    } else if (year === "1548") {
+      window.location.href = "z5govgeral.html";
+    } else if (year === "1549") {
+      window.location.href = "z6salvador.html";
+    } else if (year === "1572–1578") {
+      window.location.href = "z7divisaogov.html";
+    } else if (year === "1609") {
+      window.location.href = "z8camaras.html";
+    } else if (year === "1621") {
+      window.location.href = "z9div2.html";
+    } else if (year === "1640–1661") {
+      window.location.href = "z10iberica.html";
+    } else if (year === "1654") {
+      window.location.href = "z11expulçaoholand.html";
+    } else if (year === "1709") {
+      window.location.href = "z12minasesaopaulo.html";
+    } else if (year === "1720") {
+      window.location.href = "z13minas.html";
+    } else if (year === "1750–1777") {
+      window.location.href = "z14pombalinas.html";
+    } else if (year === "1763") {
+      window.location.href = "z15rio.html";
+    } else if (year === "1808") {
+      window.location.href = "z16familiareal.html";
+    } else if (year === "1815") {
+      window.location.href = "z17elevaçao.html";
+    } else if (year === "1821") {
+      window.location.href = "z18retorno.html";
+    } else if (year === "1822") {
+      window.location.href = "z19independencia.html";
+    } else {
+      ev.classList.toggle("expanded");
+    }
+  });
+});
+</script>
+</body>
+</html>
